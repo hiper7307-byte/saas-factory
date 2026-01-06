@@ -9,9 +9,7 @@ import { recordVersion, getVersionHistory, } from "../runtime/versionHistory.js"
 import { generateRoutes, generateRouteHandlers, } from "../generators/generateRoutes.js";
 import { generateHttpApp } from "../generators/generateHttpApp.js";
 import { createProject, getProjects } from "./projectStore.js";
-/* -------------------------------------------------------
-   PROJECT + APP (EXPLICIT, NO INFERENCE)
-------------------------------------------------------- */
+/* ---------------- PROJECT + APP ---------------- */
 const project = createProject("Demo Project");
 const app = {
     id: crypto.randomUUID(),
@@ -29,9 +27,7 @@ const app = {
     },
 };
 project.apps.push(app);
-/* -------------------------------------------------------
-   RUN FACTORY
-------------------------------------------------------- */
+/* ---------------- RUN FACTORY ---------------- */
 export function runFactory() {
     const appIR = blueprintToIR(app.blueprint);
     validateIR(appIR);
@@ -55,12 +51,11 @@ export function runFactory() {
         path: "/api/versions/diff",
         handler: async () => {
             const history = getVersionHistory();
-            const len = history.length;
-            if (len < 2) {
+            if (history.length < 2) {
                 return { message: "Not enough versions to diff" };
             }
-            const prev = history[len - 2];
-            const next = history[len - 1];
+            const prev = history[history.length - 2];
+            const next = history[history.length - 1];
             return diffIRVersions(prev.ir, next.ir);
         },
     });
@@ -72,9 +67,9 @@ export function runFactory() {
         },
     });
     const generatedSource = generateHttpApp(appIR);
-    const outDir = path.resolve("generated");
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, "app.ts"), generatedSource, "utf8");
+    const appOutDir = path.resolve("generated", app.name);
+    fs.mkdirSync(appOutDir, { recursive: true });
+    fs.writeFileSync(path.join(appOutDir, "app.ts"), generatedSource, "utf8");
     startServer(3000);
 }
 runFactory();
