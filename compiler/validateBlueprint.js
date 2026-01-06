@@ -1,4 +1,3 @@
-export {};
 export function validateBlueprintStructure(input) {
     if (typeof input !== "object" || input === null || Array.isArray(input)) {
         return {
@@ -132,4 +131,3 @@ export function validateBlueprintStructure(input) {
     }
     return { valid: true };
 }
-//# sourceMappingURL=validateBlueprint.js.map

@@ -48,4 +48,3 @@ export function blueprintToIR(blueprint) {
         result.permissions = permissions;
     return result;
 }
-//# sourceMappingURL=blueprintToIR.js.map

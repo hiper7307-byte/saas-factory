@@ -1,5 +1,4 @@
 // compiler/generateMigrationSQL.ts
-export {};
 export function generateMigrationSQL(plan) {
     const statements = [];
     plan.steps.forEach((step) => {
@@ -23,4 +22,3 @@ function sqlForStep(step) {
             ];
     }
 }
-//# sourceMappingURL=generateMigrationSQL.js.map

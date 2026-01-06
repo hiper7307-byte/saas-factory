@@ -6,4 +6,3 @@ export function cloneIR(source) {
         version: source.version + 1,
     };
 }
-//# sourceMappingURL=cloneIR.js.map

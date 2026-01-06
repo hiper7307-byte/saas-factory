@@ -1,5 +1,4 @@
 // compiler/ingestBlueprint.ts
-export {};
 import { ValidationError } from "../runtime/errors.js";
 export function ingestBlueprint(input) {
     if (typeof input !== "object" || input === null) {
@@ -51,4 +50,3 @@ export function ingestBlueprint(input) {
     }
     return bp;
 }
-//# sourceMappingURL=ingestBlueprint.js.map

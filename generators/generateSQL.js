@@ -1,5 +1,4 @@
 // generators/generateSQL.ts
-export {};
 export function generateSQL(tables) {
     const statements = [];
     tables.forEach((table) => {
@@ -40,4 +39,3 @@ function mapColumnType(type) {
             return "TEXT";
     }
 }
-//# sourceMappingURL=generateSQL.js.map

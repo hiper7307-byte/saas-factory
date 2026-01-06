@@ -19,4 +19,3 @@ export function diffIRVersions(prev, next) {
         tablesRemoved,
     };
 }
-//# sourceMappingURL=diffVersions.js.map

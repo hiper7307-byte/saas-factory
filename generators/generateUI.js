@@ -1,5 +1,4 @@
 // generators/generateUI.ts
-export {};
 export function generateUI(tables) {
     const screens = [];
     tables.forEach((table) => {
@@ -18,4 +17,3 @@ export function generateUI(tables) {
     });
     return screens;
 }
-//# sourceMappingURL=generateUI.js.map

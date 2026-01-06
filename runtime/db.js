@@ -1,5 +1,4 @@
 // runtime/db.ts
-export {};
 import { getTenantContext } from "./tenantContext.js";
 let dbClient = null;
 export function setDatabaseClient(client) {
@@ -14,4 +13,3 @@ export async function queryDatabase(sql, params = []) {
     const scopedSql = `${sql} /* tenant:${tenant.tenantId} */`;
     return dbClient.query(scopedSql, params);
 }
-//# sourceMappingURL=db.js.map

@@ -336,5 +336,33 @@
         }
       ]
     }
+  },
+  {
+    "id": "80407246-6170-43a0-b4ce-7f0b46149ee1",
+    "version": 12,
+    "timestamp": "2026-01-06T02:41:19.607Z",
+    "ir": {
+      "id": "7906fcdd-796b-4c0c-b2da-ee4fc4b9ba9a",
+      "version": 1,
+      "tables": [
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "state",
+              "type": "string",
+              "required": true,
+              "unique": false
+            },
+            {
+              "name": "amount",
+              "type": "number",
+              "required": true,
+              "unique": false
+            }
+          ]
+        }
+      ]
+    }
   }
 ]

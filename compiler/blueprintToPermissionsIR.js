@@ -9,4 +9,3 @@ export function blueprintToPermissionsIR(blueprint) {
         actions: p.actions,
     }));
 }
-//# sourceMappingURL=blueprintToPermissionsIR.js.map

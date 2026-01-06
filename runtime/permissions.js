@@ -15,4 +15,3 @@ export function assertPermission(table, action) {
         throw new Error(`Permission denied: role=${role} table=${table} action=${action}`);
     }
 }
-//# sourceMappingURL=permissions.js.map

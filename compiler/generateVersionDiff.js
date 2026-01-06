@@ -1,5 +1,4 @@
 // compiler/generateVersionDiff.ts
-export {};
 import { diffIR } from "./diffIR.js";
 export function generateVersionDiff(fromVersion, toVersion, previousTables, nextTables) {
     const plan = diffIR(fromVersion, toVersion, previousTables, nextTables);
@@ -23,4 +22,3 @@ export function generateVersionDiff(fromVersion, toVersion, previousTables, next
         summary,
     };
 }
-//# sourceMappingURL=generateVersionDiff.js.map

@@ -1,5 +1,4 @@
 // runtime/schemaVersion.ts
-export {};
 import { queryDatabase } from "./db.js";
 export async function ensureSchemaVersionTable() {
     await queryDatabase(`
@@ -13,4 +12,3 @@ export async function getCurrentSchemaVersion() {
     const row = result.rows[0];
     return row?.version ?? 0;
 }
-//# sourceMappingURL=schemaVersion.js.map

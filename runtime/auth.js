@@ -23,4 +23,3 @@ export function getAuthContext() {
 export function clearAuthContext() {
     currentAuth = null;
 }
-//# sourceMappingURL=auth.js.map

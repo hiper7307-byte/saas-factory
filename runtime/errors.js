@@ -1,5 +1,4 @@
 // runtime/errors.ts
-export {};
 export class PermissionError extends Error {
     constructor(message) {
         super(message);
@@ -18,4 +17,3 @@ export class ValidationError extends Error {
         this.name = "ValidationError";
     }
 }
-//# sourceMappingURL=errors.js.map

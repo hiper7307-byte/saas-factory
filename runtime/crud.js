@@ -1,5 +1,4 @@
 // runtime/crud.ts
-export {};
 import { queryDatabase } from "./db.js";
 import { getTenantContext } from "./tenantContext.js";
 import { assertPermission } from "./permissions.js";
@@ -87,4 +86,3 @@ export async function deleteRow(table, id) {
         timestamp: new Date().toISOString(),
     });
 }
-//# sourceMappingURL=crud.js.map

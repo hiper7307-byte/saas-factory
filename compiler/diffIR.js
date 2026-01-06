@@ -1,5 +1,4 @@
 // compiler/diffIR.ts
-export {};
 export function diffIR(fromVersion, toVersion, previousTables, nextTables) {
     const steps = [];
     const prevTableMap = new Map();
@@ -67,4 +66,3 @@ export function diffIR(fromVersion, toVersion, previousTables, nextTables) {
         steps,
     };
 }
-//# sourceMappingURL=diffIR.js.map

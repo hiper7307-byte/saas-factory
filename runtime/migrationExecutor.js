@@ -1,5 +1,4 @@
 // runtime/migrationExecutor.ts
-export {};
 import { generateMigrationSQL } from "../compiler/generateMigrationSQL.js";
 import { queryDatabase } from "./db.js";
 import { ensureSchemaVersionTable, getCurrentSchemaVersion, } from "./schemaVersion.js";
@@ -21,4 +20,3 @@ export async function applyMigration(plan) {
     // Record new schema version
     await queryDatabase(`INSERT INTO schema_versions (version) VALUES (?);`, [plan.toVersion]);
 }
-//# sourceMappingURL=migrationExecutor.js.map

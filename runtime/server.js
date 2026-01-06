@@ -57,4 +57,3 @@ export function startServer(port) {
         console.log(`Server running on port ${port}`);
     });
 }
-//# sourceMappingURL=server.js.map

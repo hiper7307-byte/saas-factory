@@ -1,5 +1,4 @@
 // compiler/validateWorkflow.ts
-export {};
 export function validateWorkflow(workflow) {
     if (workflow.states.length === 0) {
         throw new Error(`Workflow for table '${workflow.table}' has no states`);
@@ -26,4 +25,3 @@ export function validateWorkflow(workflow) {
         }
     });
 }
-//# sourceMappingURL=validateWorkflow.js.map

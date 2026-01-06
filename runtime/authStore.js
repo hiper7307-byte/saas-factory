@@ -17,4 +17,3 @@ export function getTenantById(id) {
 export function getUserById(id) {
     return users.find((u) => u.id === id);
 }
-//# sourceMappingURL=authStore.js.map

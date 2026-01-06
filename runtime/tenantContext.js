@@ -1,5 +1,4 @@
 // runtime/tenantContext.ts
-export {};
 let currentTenantContext = null;
 export function setTenantContext(context) {
     currentTenantContext = context;
@@ -13,4 +12,3 @@ export function getTenantContext() {
 export function clearTenantContext() {
     currentTenantContext = null;
 }
-//# sourceMappingURL=tenantContext.js.map

@@ -1,5 +1,4 @@
 // compiler/blueprintPrompt.ts
-export {};
 export const BLUEPRINT_SYSTEM_PROMPT = `
 You are an AI that converts user descriptions of INTERNAL ADMIN TOOLS
 into a strictly validated JSON BlueprintInput object.
@@ -79,4 +78,3 @@ REMEMBER:
 - If ambiguous, REJECT
 - If out of scope, REJECT
 `;
-//# sourceMappingURL=blueprintPrompt.js.map

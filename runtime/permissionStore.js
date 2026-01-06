@@ -7,4 +7,3 @@ export function loadPermissions(perms) {
 export function getPermissions() {
     return permissions;
 }
-//# sourceMappingURL=permissionStore.js.map

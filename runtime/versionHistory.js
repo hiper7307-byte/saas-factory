@@ -37,4 +37,3 @@ export function getVersionHistory() {
 function persist() {
     fs.writeFileSync(VERSIONS_FILE, JSON.stringify(versions, null, 2));
 }
-//# sourceMappingURL=versionHistory.js.map

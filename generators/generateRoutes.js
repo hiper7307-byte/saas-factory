@@ -27,4 +27,3 @@ export function generateRouteHandlers(routes) {
         },
     }));
 }
-//# sourceMappingURL=generateRoutes.js.map

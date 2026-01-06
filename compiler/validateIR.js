@@ -1,5 +1,4 @@
 // compiler/validateIR.ts
-export {};
 import { ValidationError } from "../runtime/errors.js";
 export function validateIR(ir) {
     if (!Array.isArray(ir.tables) || ir.tables.length === 0) {
@@ -26,4 +25,3 @@ export function validateIR(ir) {
         });
     }
 }
-//# sourceMappingURL=validateIR.js.map

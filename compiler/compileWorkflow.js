@@ -1,5 +1,4 @@
 // compiler/compileWorkflow.ts
-export {};
 export function compileWorkflow(workflow) {
     return workflow.transitions.map((t) => ({
         table: workflow.table,
@@ -8,4 +7,3 @@ export function compileWorkflow(workflow) {
         action: t.action,
     }));
 }
-//# sourceMappingURL=compileWorkflow.js.map

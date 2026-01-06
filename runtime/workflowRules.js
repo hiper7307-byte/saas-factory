@@ -1,5 +1,4 @@
 // runtime/workflowRules.ts
-export {};
 let rules = [];
 export function setWorkflowRules(compiledRules) {
     rules = compiledRules;
@@ -13,4 +12,3 @@ export function isTransitionAllowed(table, from, to, action) {
         r.to === to &&
         r.action === action);
 }
-//# sourceMappingURL=workflowRules.js.map

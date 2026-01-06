@@ -20,4 +20,3 @@ loadPermissions([
 setRouteHandlers([]);
 // Start HTTP server
 startServer(3000);
-//# sourceMappingURL=index.js.map
