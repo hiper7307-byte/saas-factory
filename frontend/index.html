@@ -4,115 +4,197 @@
     <meta charset="UTF-8" />
     <title>SaaS Factory — Version Inspector</title>
     <style>
-      body { font-family: system-ui, sans-serif; margin: 40px; line-height: 1.4; }
-      section { margin-bottom: 30px; }
-      pre { background: #f4f4f4; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
-      .meta { font-size: 12px; color: #666; margin: 6px 0 10px; }
-      .error { background: #ffecec; color: #900; }
-      code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
-      button { padding: 6px 10px; }
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 40px;
+        max-width: 900px;
+      }
+
+      h1 {
+        margin-bottom: 8px;
+      }
+
+      .status {
+        color: #555;
+        margin-bottom: 20px;
+      }
+
+      section {
+        margin-bottom: 30px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+
+      select {
+        padding: 6px;
+        min-width: 200px;
+      }
+
+      .row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+      }
+
+      .banner {
+        padding: 10px;
+        background: #f0f0f0;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .error {
+        color: #b00020;
+        font-weight: 600;
+      }
+
+      pre {
+        background: #f6f6f6;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-size: 13px;
+      }
+
+      ul {
+        margin-top: 6px;
+      }
     </style>
   </head>
   <body>
-    <h1>SaaS Factory — Version Inspector</h1>
+    <h1>Version Inspector</h1>
+    <div class="status" id="status">Initializing…</div>
 
     <section>
-      <h2>Versions</h2>
-      <div class="meta" id="versions-meta">Loading…</div>
-      <ul id="versions"><li>Loading…</li></ul>
+      <div class="row">
+        <div>
+          <label for="fromVersion">From version</label>
+          <select id="fromVersion"></select>
+        </div>
+
+        <div>
+          <label for="toVersion">To version</label>
+          <select id="toVersion"></select>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Latest Diff</h2>
-      <div class="meta" id="diff-meta">Loading…</div>
-      <pre id="diff">Loading…</pre>
+    <section id="diffSection" hidden>
+      <div class="banner" id="diffBanner"></div>
+
+      <h3>Summary</h3>
+      <ul id="summary"></ul>
+
+      <h3>Raw Diff</h3>
+      <pre id="diff"></pre>
     </section>
 
-    <section>
-      <button id="refresh">Refresh</button>
-      <span class="meta" id="refresh-meta"></span>
+    <section id="errorSection" hidden>
+      <div class="error" id="error"></div>
     </section>
 
     <script>
-      // Same-origin API (served from the same backend now)
-      const API_BASE = "/api";
+      const API_BASE = "http://localhost:3000";
 
-      const versionsEl = document.getElementById("versions");
-      const versionsMetaEl = document.getElementById("versions-meta");
-
+      const statusEl = document.getElementById("status");
+      const fromSelect = document.getElementById("fromVersion");
+      const toSelect = document.getElementById("toVersion");
+      const diffSection = document.getElementById("diffSection");
+      const diffBanner = document.getElementById("diffBanner");
       const diffEl = document.getElementById("diff");
-      const diffMetaEl = document.getElementById("diff-meta");
+      const summaryEl = document.getElementById("summary");
+      const errorSection = document.getElementById("errorSection");
+      const errorEl = document.getElementById("error");
 
-      const refreshBtn = document.getElementById("refresh");
-      const refreshMetaEl = document.getElementById("refresh-meta");
-
-      async function apiFetch(path) {
-        const url = `${API_BASE}${path}`;
-        const res = await fetch(url);
-
-        const text = await res.text();
-        let data = text;
-        try { data = JSON.parse(text); } catch {}
-
-        if (!res.ok) {
-          throw { url, status: res.status, statusText: res.statusText, body: data };
-        }
-
-        return { url, status: res.status, data };
-      }
-
-      function renderError(preOrTextEl, metaEl, label, err) {
-        metaEl.textContent = `${label} failed`;
-        preOrTextEl.textContent = JSON.stringify(err, null, 2);
-        preOrTextEl.classList.add("error");
-      }
+      let versions = [];
 
       async function loadVersions() {
-        versionsMetaEl.textContent = "Fetching /api/versions…";
-        versionsEl.innerHTML = "<li>Loading…</li>";
-
         try {
-          const result = await apiFetch("/versions");
-          versionsMetaEl.textContent = `${result.url} → ${result.status}`;
+          const res = await fetch(`${API_BASE}/api/versions`);
+          versions = await res.json();
 
-          if (!Array.isArray(result.data)) {
-            throw { message: "Expected array of versions", got: result.data };
+          if (!Array.isArray(versions) || versions.length === 0) {
+            statusEl.textContent = "No versions available.";
+            return;
           }
 
-          versionsEl.innerHTML = result.data
-            .map(v => `<li>Version <b>${v.version}</b> — <code>${v.id}</code></li>`)
-            .join("");
-        } catch (err) {
-          versionsMetaEl.textContent = "Error loading versions";
-          versionsEl.innerHTML = `<li><pre class="error">${JSON.stringify(err, null, 2)}</pre></li>`;
+          fromSelect.innerHTML = "";
+          toSelect.innerHTML = "";
+
+          for (const v of versions) {
+            const label = `Version ${v.version}`;
+            fromSelect.add(new Option(label, v.version));
+            toSelect.add(new Option(label, v.version));
+          }
+
+          if (versions.length >= 2) {
+            fromSelect.value = versions[versions.length - 2].version;
+            toSelect.value = versions[versions.length - 1].version;
+            await loadDiff();
+          }
+
+          statusEl.textContent = `Loaded ${versions.length} versions.`;
+        } catch {
+          showError("Backend not reachable.");
         }
       }
 
       async function loadDiff() {
-        diffMetaEl.textContent = "Fetching /api/versions/diff…";
-        diffEl.textContent = "Loading…";
-        diffEl.classList.remove("error");
+        errorSection.hidden = true;
+        diffSection.hidden = true;
+
+        const from = Number(fromSelect.value);
+        const to = Number(toSelect.value);
+
+        if (!from || !to || from >= to) {
+          showError("Invalid version selection.");
+          return;
+        }
 
         try {
-          const result = await apiFetch("/versions/diff");
-          diffMetaEl.textContent = `${result.url} → ${result.status}`;
-          diffEl.textContent = JSON.stringify(result.data, null, 2);
-        } catch (err) {
-          renderError(diffEl, diffMetaEl, "Diff", err);
+          const res = await fetch(`${API_BASE}/api/versions/diff`);
+          const diff = await res.json();
+
+          if (diff.message) {
+            showError(diff.message);
+            return;
+          }
+
+          renderDiff(from, to, diff);
+        } catch {
+          showError("Failed to load diff.");
         }
       }
 
-      async function refreshAll() {
-        const started = new Date();
-        refreshMetaEl.textContent = "Refreshing…";
-        await Promise.allSettled([loadVersions(), loadDiff()]);
-        const ms = new Date() - started;
-        refreshMetaEl.textContent = `Done in ${ms}ms`;
+      function renderDiff(from, to, diff) {
+        diffBanner.textContent = `Diffing: Version ${from} → Version ${to}`;
+
+        const summary = [];
+
+        if (diff.tables) summary.push(`Tables changed: ${diff.tables.length}`);
+        if (diff.workflows) summary.push(`Workflows changed: ${diff.workflows.length}`);
+        if (diff.permissions) summary.push(`Permissions changed: ${diff.permissions.length}`);
+
+        summaryEl.innerHTML = summary.map(s => `<li>${s}</li>`).join("");
+        diffEl.textContent = JSON.stringify(diff, null, 2);
+
+        diffSection.hidden = false;
       }
 
-      refreshBtn.addEventListener("click", refreshAll);
+      function showError(message) {
+        errorEl.textContent = message;
+        errorSection.hidden = false;
+      }
 
-      refreshAll();
+      fromSelect.addEventListener("change", loadDiff);
+      toSelect.addEventListener("change", loadDiff);
+
+      loadVersions();
     </script>
   </body>
 </html>
