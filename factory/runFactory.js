@@ -1,59 +1,36 @@
-// factory/runFactory.ts
+import fs from "fs";
+import path from "path";
 import { blueprintToIR } from "../compiler/blueprintToIR.js";
 import { validateIR } from "../compiler/validateIR.js";
-import { generateRoutes, generateRouteHandlers, } from "../generators/generateRoutes.js";
-import { registerRoute, setRouteHandlers, startServer, } from "../runtime/server.js";
-import { recordVersion, getVersionHistory, } from "../runtime/versionHistory.js";
 import { diffIRVersions } from "../compiler/diffVersions.js";
-/**
- * A factory run is allowed to evolve the blueprint over time.
- * Each evolution produces a new IR version.
- */
-// ---------- BLUEPRINT EVOLUTION SEQUENCE ----------
-const blueprints = [
-    // V1
-    {
-        tables: [
-            {
-                name: "orders",
-                columns: [
-                    { name: "state", type: "string", required: true, unique: false },
-                    { name: "amount", type: "number", required: true, unique: false },
-                ],
-            },
-        ],
-    },
-    // V2 — evolved blueprint
-    {
-        tables: [
-            {
-                name: "orders",
-                columns: [
-                    { name: "state", type: "string", required: true, unique: false },
-                    { name: "amount", type: "number", required: true, unique: false },
-                    { name: "createdAt", type: "string", required: true, unique: false },
-                ],
-            },
-        ],
-    },
-];
-// ---------- RUN FACTORY ----------
+import { startServer, registerRoute, setRouteHandlers, } from "../runtime/server.js";
+import { recordVersion, getVersionHistory, } from "../runtime/versionHistory.js";
+import { generateRoutes, generateRouteHandlers, } from "../generators/generateRoutes.js";
+import { generateHttpApp } from "../generators/generateHttpApp.js";
+/* ---------------- HARD-CODED BLUEPRINT ---------------- */
+const blueprint = {
+    tables: [
+        {
+            name: "orders",
+            columns: [
+                { name: "state", type: "string", required: true },
+                { name: "amount", type: "number", required: true },
+            ],
+        },
+    ],
+};
+/* ---------------- RUN FACTORY ---------------- */
 export function runFactory() {
-    let latestIR = null;
-    for (const blueprint of blueprints) {
-        const appIR = blueprintToIR(blueprint);
-        validateIR(appIR);
-        recordVersion(appIR);
-        latestIR = appIR;
-    }
-    if (!latestIR) {
-        throw new Error("No IR produced");
-    }
-    // Generate routes from the latest IR only
-    const routes = generateRoutes(latestIR.tables);
+    // 1. Compile blueprint → IR
+    const appIR = blueprintToIR(blueprint);
+    validateIR(appIR);
+    // 2. Record version
+    recordVersion(appIR);
+    // 3. Register generated CRUD routes (factory runtime)
+    const routes = generateRoutes(appIR.tables);
     const handlers = generateRouteHandlers(routes);
     setRouteHandlers(handlers);
-    // ----- VERSION INSPECTION ROUTES -----
+    // 4. Version inspection APIs
     registerRoute({
         method: "GET",
         path: "/api/versions",
@@ -77,9 +54,14 @@ export function runFactory() {
             return diffIRVersions(prev.ir, next.ir);
         },
     });
-    // Start server LAST
+    // 5. Generate standalone HTTP app
+    const generatedSource = generateHttpApp(appIR);
+    const outDir = path.resolve("generated");
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "app.ts"), generatedSource, "utf8");
+    // 6. Start factory server LAST
     startServer(3000);
 }
-// Auto-run
+// auto-run
 runFactory();
 //# sourceMappingURL=runFactory.js.map
