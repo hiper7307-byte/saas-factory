@@ -1,0 +1,1 @@
+{"version":3,"file":"cloneIR.js","sourceRoot":"","sources":["cloneIR.ts"],"names":[],"mappings":"AAAA,sBAAsB;AAItB,MAAM,UAAU,OAAO,CACrB,MAAqB;IAErB,OAAO;QACL,GAAG,eAAe,CAAC,MAAM,CAAC;QAC1B,EAAE,EAAE,MAAM,CAAC,UAAU,EAAE;QACvB,OAAO,EAAE,MAAM,CAAC,OAAO,GAAG,CAAC;KAC5B,CAAC;AACJ,CAAC"}

@@ -1,0 +1,1 @@
+{"version":3,"file":"permissionsIR.d.ts","sourceRoot":"","sources":["permissionsIR.ts"],"names":[],"mappings":"AAEA,MAAM,MAAM,gBAAgB,GACxB,MAAM,GACN,QAAQ,GACR,QAAQ,GACR,QAAQ,CAAC;AAEb,MAAM,MAAM,gBAAgB,GAAG;IAC7B,IAAI,EAAE,MAAM,CAAC;IACb,KAAK,EAAE,MAAM,CAAC;IACd,OAAO,EAAE,gBAAgB,EAAE,CAAC;CAC7B,CAAC"}

@@ -1,0 +1,1 @@
+{"version":3,"file":"permissionStore.js","sourceRoot":"","sources":["permissionStore.ts"],"names":[],"mappings":"AAAA,6BAA6B;AAI7B,4DAA4D;AAC5D,IAAI,WAAW,GAAuB,EAAE,CAAC;AAEzC,MAAM,UAAU,eAAe,CAC7B,KAAyB;IAEzB,WAAW,GAAG,KAAK,CAAC;AACtB,CAAC;AAED,MAAM,UAAU,cAAc;IAC5B,OAAO,WAAW,CAAC;AACrB,CAAC"}
