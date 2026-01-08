@@ -1,40 +1,33 @@
-import fs from "fs";
-import path from "path";
-import crypto from "crypto";
+import fs from "fs"
+import path from "path"
+import crypto from "crypto"
+import url from "url"
 
-import { blueprintToIR } from "../compiler/blueprintToIR.js";
-import { validateIR } from "../compiler/validateIR.js";
-import { diffIRVersions } from "../compiler/diffVersions.js";
+import { FsAppStore } from "../store/fsAppstore.js"
+
+import { blueprintToIR } from "../compiler/blueprintToIR.js"
+import { validateIR } from "../compiler/validateIR.js"
+import { diffIRVersions } from "../compiler/diffVersions.js"
 
 import {
   startServer,
   registerRoute,
   setRouteHandlers,
-} from "../runtime/server.js";
-
-import {
-  recordVersion,
-  getVersionHistory,
-} from "../runtime/versionHistory.js";
+} from "../runtime/server.js"
 
 import {
   generateRoutes,
   generateRouteHandlers,
-} from "../generators/generateRoutes.js";
+} from "../generators/generateRoutes.js"
 
-import { generateHttpApp } from "../generators/generateHttpApp.js";
-import { createProject, getProjects } from "./projectStore.js";
+import { generateHttpApp } from "../generators/generateHttpApp.js"
+import { createProject, getProjects } from "./projectStore.js"
 
-/* ---------------- PROJECT + APP ---------------- */
+/* ---------------- PROJECT ---------------- */
 
-const project = createProject("Demo Project");
+const project = createProject("Demo Project")
 
-const app: {
-  id: string;
-  name: string;
-  blueprint: any;
-  ir?: any;
-} = {
+const app = {
   id: crypto.randomUUID(),
   name: "orders-service",
   blueprint: {
@@ -44,71 +37,76 @@ const app: {
         columns: [
           { name: "state", type: "string", required: true },
           { name: "amount", type: "number", required: true },
+          { name: "createdAt", type: "string", required: true },
         ],
       },
     ],
   },
-};
+}
 
-project.apps.push(app as any);
+project.apps.push(app as any)
 
 /* ---------------- RUN FACTORY ---------------- */
 
 export function runFactory() {
-  const appIR = blueprintToIR(app.blueprint);
-  validateIR(appIR);
-  app.ir = appIR;
+  const store = new FsAppStore()
 
-  recordVersion(appIR);
+  const appIR = blueprintToIR(app.blueprint)
+  validateIR(appIR)
 
-  const routes = generateRoutes(appIR.tables);
-  const handlers = generateRouteHandlers(routes);
-  setRouteHandlers(handlers);
+  // persist version
+  store.appendVersion(app.id, appIR)
+
+  // Generated CRUD routes
+  const routes = generateRoutes(appIR.tables)
+  const handlers = generateRouteHandlers(routes)
+  setRouteHandlers(handlers)
+
+  // ---- APIs ----
 
   registerRoute({
     method: "GET",
-    path: "/api/versions",
-    handler: async () => {
-      return getVersionHistory().map(v => ({
-        id: v.id,
-        version: v.version,
-      }));
+    path: "/api/apps",
+    handler: async () => getProjects(),
+  })
+
+  registerRoute({
+    method: "GET",
+    path: "/api/apps/versions",
+    handler: async (req) => {
+      const { query } = url.parse(req.url ?? "", true)
+      const appId = query.appId as string
+      return store.listVersions(appId)
     },
-  });
+  })
 
   registerRoute({
     method: "GET",
-    path: "/api/versions/diff",
-    handler: async () => {
-      const history = getVersionHistory();
-      if (history.length < 2) {
-        return { message: "Not enough versions to diff" };
+    path: "/api/apps/versions/diff",
+    handler: async (req) => {
+      const { query } = url.parse(req.url ?? "", true)
+      const appId = query.appId as string
+
+      const versions = store.listVersions(appId)
+      if (versions.length < 2) {
+        return { message: "Not enough versions to diff" }
       }
-      const prev = history[history.length - 2];
-      const next = history[history.length - 1];
-      return diffIRVersions(prev.ir, next.ir);
+
+      const prev = store.loadVersion(appId, versions[versions.length - 2].versionId)
+      const next = store.loadVersion(appId, versions[versions.length - 1].versionId)
+
+      return diffIRVersions(prev, next)
     },
-  });
+  })
 
-  registerRoute({
-    method: "GET",
-    path: "/api/projects",
-    handler: async () => {
-      return getProjects();
-    },
-  });
+  // ---- Generate standalone app ----
 
-  const generatedSource = generateHttpApp(appIR);
+  const source = generateHttpApp(appIR)
+  const outDir = path.resolve("generated", app.name)
+  fs.mkdirSync(outDir, { recursive: true })
+  fs.writeFileSync(path.join(outDir, "app.ts"), source, "utf8")
 
-  const appOutDir = path.resolve("generated", app.name);
-  fs.mkdirSync(appOutDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(appOutDir, "app.ts"),
-    generatedSource,
-    "utf8"
-  );
-
-  startServer(3000);
+  startServer(3000)
 }
 
-runFactory();
+runFactory()

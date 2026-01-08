@@ -1,200 +1,274 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>SaaS Factory — Version Inspector</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        margin: 40px;
-        max-width: 900px;
-      }
+<head>
+<meta charset="UTF-8" />
+<title>SaaS Factory</title>
 
-      h1 {
-        margin-bottom: 8px;
-      }
+<style>
+* { box-sizing: border-box; }
 
-      .status {
-        color: #555;
-        margin-bottom: 20px;
-      }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0b0c10;
+  color: #e7e8ee;
+  font-family: system-ui, sans-serif;
+}
 
-      section {
-        margin-bottom: 30px;
-      }
+body {
+  display: grid;
+  grid-template-columns: 260px 1fr 420px;
+}
 
-      label {
-        display: block;
-        margin-bottom: 6px;
-        font-weight: 600;
-      }
+/* LEFT */
+.timeline {
+  padding: 32px 20px;
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
 
-      select {
-        padding: 6px;
-        min-width: 200px;
-      }
+.timeline h3 {
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .6;
+  margin-bottom: 16px;
+}
 
-      .row {
-        display: flex;
-        gap: 20px;
-        align-items: flex-end;
-      }
+.app, .version {
+  cursor: pointer;
+  opacity: .5;
+  margin-bottom: 10px;
+}
+.app.active, .version.active { opacity: 1; }
 
-      .banner {
-        padding: 10px;
-        background: #f0f0f0;
-        border-radius: 6px;
-        margin-bottom: 10px;
-        font-weight: 600;
-      }
+/* CENTER */
+.context {
+  padding: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
-      .error {
-        color: #b00020;
-        font-weight: 600;
-      }
+.app-name { font-size: 42px; }
+.app-id {
+  font-family: monospace;
+  font-size: 13px;
+  opacity: .45;
+  margin-bottom: 32px;
+}
 
-      pre {
-        background: #f6f6f6;
-        padding: 12px;
-        border-radius: 6px;
-        overflow-x: auto;
-        font-size: 13px;
-      }
+/* RIGHT */
+.right {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(255,255,255,0.04);
+}
 
-      ul {
-        margin-top: 6px;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Version Inspector</h1>
-    <div class="status" id="status">Initializing…</div>
+.editor {
+  padding: 36px;
+  flex: 1;
+  overflow-y: auto;
+}
 
-    <section>
-      <div class="row">
-        <div>
-          <label for="fromVersion">From version</label>
-          <select id="fromVersion"></select>
-        </div>
+.editor h3,
+.insight h3 {
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .6;
+  margin-bottom: 16px;
+}
 
-        <div>
-          <label for="toVersion">To version</label>
-          <select id="toVersion"></select>
-        </div>
-      </div>
-    </section>
+.table {
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: 12px;
+}
 
-    <section id="diffSection" hidden>
-      <div class="banner" id="diffBanner"></div>
+input, select, button {
+  background: #12141c;
+  color: #e7e8ee;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 6px 8px;
+  margin-right: 6px;
+}
 
-      <h3>Summary</h3>
-      <ul id="summary"></ul>
+.insight {
+  padding: 24px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  background: rgba(255,255,255,0.02);
+}
+</style>
+</head>
 
-      <h3>Raw Diff</h3>
-      <pre id="diff"></pre>
-    </section>
+<body>
 
-    <section id="errorSection" hidden>
-      <div class="error" id="error"></div>
-    </section>
+<!-- LEFT -->
+<aside class="timeline">
+  <h3>Apps</h3>
+  <div id="apps"></div>
 
-    <script>
-      const API_BASE = "http://localhost:3000";
+  <h3 style="margin-top:32px">Timeline</h3>
+  <div id="versions"></div>
+</aside>
 
-      const statusEl = document.getElementById("status");
-      const fromSelect = document.getElementById("fromVersion");
-      const toSelect = document.getElementById("toVersion");
-      const diffSection = document.getElementById("diffSection");
-      const diffBanner = document.getElementById("diffBanner");
-      const diffEl = document.getElementById("diff");
-      const summaryEl = document.getElementById("summary");
-      const errorSection = document.getElementById("errorSection");
-      const errorEl = document.getElementById("error");
+<!-- CENTER -->
+<main class="context">
+  <div class="app-name" id="appName">—</div>
+  <div class="app-id" id="appId">—</div>
+  You are editing the present state of the system.
+</main>
 
-      let versions = [];
+<!-- RIGHT -->
+<section class="right">
 
-      async function loadVersions() {
-        try {
-          const res = await fetch(`${API_BASE}/api/versions`);
-          versions = await res.json();
+  <div class="editor">
+    <h3>Blueprint</h3>
+    <div id="tables"></div>
+    <button onclick="addTable()">+ Table</button>
+    <br><br>
+    <button id="saveBtn" onclick="save()">Save Blueprint</button>
+  </div>
 
-          if (!Array.isArray(versions) || versions.length === 0) {
-            statusEl.textContent = "No versions available.";
-            return;
-          }
+  <div class="insight">
+    <h3>Diff</h3>
+    <pre id="diff">—</pre>
+  </div>
 
-          fromSelect.innerHTML = "";
-          toSelect.innerHTML = "";
+</section>
 
-          for (const v of versions) {
-            const label = `Version ${v.version}`;
-            fromSelect.add(new Option(label, v.version));
-            toSelect.add(new Option(label, v.version));
-          }
+<script>
+let apps = []
+let versions = []
+let appId
+let blueprint
 
-          if (versions.length >= 2) {
-            fromSelect.value = versions[versions.length - 2].version;
-            toSelect.value = versions[versions.length - 1].version;
-            await loadDiff();
-          }
+async function init() {
+  const res = await fetch("/api/apps")
+  const projects = await res.json()
+  apps = projects[0].apps
+  renderApps()
+  selectApp(apps[0].id)
+}
 
-          statusEl.textContent = `Loaded ${versions.length} versions.`;
-        } catch {
-          showError("Backend not reachable.");
-        }
-      }
+function renderApps() {
+  const root = document.getElementById("apps")
+  root.innerHTML = ""
+  apps.forEach(a => {
+    const el = document.createElement("div")
+    el.className = "app"
+    el.textContent = a.name
+    el.onclick = () => selectApp(a.id)
+    el.dataset.id = a.id
+    root.appendChild(el)
+  })
+}
 
-      async function loadDiff() {
-        errorSection.hidden = true;
-        diffSection.hidden = true;
+async function selectApp(id) {
+  appId = id
+  document.querySelectorAll(".app").forEach(e =>
+    e.classList.toggle("active", e.dataset.id === id)
+  )
 
-        const from = Number(fromSelect.value);
-        const to = Number(toSelect.value);
+  const app = apps.find(a => a.id === id)
+  document.getElementById("appName").textContent = app.name
+  document.getElementById("appId").textContent = app.id
 
-        if (!from || !to || from >= to) {
-          showError("Invalid version selection.");
-          return;
-        }
+  await loadBlueprint()
+  await loadVersions()
+  await loadDiff()
+}
 
-        try {
-          const res = await fetch(`${API_BASE}/api/versions/diff`);
-          const diff = await res.json();
+async function loadBlueprint() {
+  const r = await fetch(`/api/apps/blueprint?appId=${appId}`)
+  blueprint = await r.json()
+  renderTables()
+}
 
-          if (diff.message) {
-            showError(diff.message);
-            return;
-          }
+async function loadVersions() {
+  const r = await fetch(`/api/apps/versions?appId=${appId}`)
+  versions = await r.json()
+  renderVersions()
+}
 
-          renderDiff(from, to, diff);
-        } catch {
-          showError("Failed to load diff.");
-        }
-      }
+function renderVersions() {
+  const root = document.getElementById("versions")
+  root.innerHTML = ""
+  versions.forEach((v, i) => {
+    const el = document.createElement("div")
+    el.className = "version" + (i === versions.length - 1 ? " active" : "")
+    el.textContent = "v" + v.version
+    root.appendChild(el)
+  })
+}
 
-      function renderDiff(from, to, diff) {
-        diffBanner.textContent = `Diffing: Version ${from} → Version ${to}`;
+async function loadDiff() {
+  const r = await fetch(`/api/apps/versions/diff?appId=${appId}`)
+  const d = await r.json()
+  document.getElementById("diff").textContent =
+    typeof d === "string" ? d : JSON.stringify(d, null, 2)
+}
 
-        const summary = [];
+function renderTables() {
+  const root = document.getElementById("tables")
+  root.innerHTML = ""
+  blueprint.tables.forEach((t, ti) => {
+    const el = document.createElement("div")
+    el.className = "table"
+    el.innerHTML = `
+      <input value="${t.name}" onchange="renameTable(${ti},this.value)" />
+      <ul>
+        ${t.columns.map((c,ci)=>`
+          <li>
+            <input value="${c.name}" onchange="renameColumn(${ti},${ci},this.value)" />
+            <select onchange="setType(${ti},${ci},this.value)">
+              <option ${c.type==="string"?"selected":""}>string</option>
+              <option ${c.type==="number"?"selected":""}>number</option>
+            </select>
+          </li>
+        `).join("")}
+      </ul>
+      <button onclick="addColumn(${ti})">+ Column</button>
+    `
+    root.appendChild(el)
+  })
+}
 
-        if (diff.tables) summary.push(`Tables changed: ${diff.tables.length}`);
-        if (diff.workflows) summary.push(`Workflows changed: ${diff.workflows.length}`);
-        if (diff.permissions) summary.push(`Permissions changed: ${diff.permissions.length}`);
+function addTable() {
+  blueprint.tables.push({ name:"table", columns:[] })
+  renderTables()
+}
+function addColumn(ti) {
+  blueprint.tables[ti].columns.push({ name:"field", type:"string", required:true })
+  renderTables()
+}
+function renameTable(i,v){ blueprint.tables[i].name=v }
+function renameColumn(ti,ci,v){ blueprint.tables[ti].columns[ci].name=v }
+function setType(ti,ci,v){ blueprint.tables[ti].columns[ci].type=v }
 
-        summaryEl.innerHTML = summary.map(s => `<li>${s}</li>`).join("");
-        diffEl.textContent = JSON.stringify(diff, null, 2);
+async function save() {
+  const btn = document.getElementById("saveBtn")
+  btn.disabled = true
+  btn.textContent = "Saving…"
 
-        diffSection.hidden = false;
-      }
+  await fetch(`/api/apps/blueprint?appId=${appId}`,{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(blueprint)
+  })
 
-      function showError(message) {
-        errorEl.textContent = message;
-        errorSection.hidden = false;
-      }
+  await loadVersions()
+  await loadDiff()
 
-      fromSelect.addEventListener("change", loadDiff);
-      toSelect.addEventListener("change", loadDiff);
+  btn.textContent = "Saved"
+  setTimeout(() => {
+    btn.textContent = "Save Blueprint"
+    btn.disabled = false
+  }, 700)
+}
 
-      loadVersions();
-    </script>
-  </body>
+init()
+</script>
+
+</body>
 </html>

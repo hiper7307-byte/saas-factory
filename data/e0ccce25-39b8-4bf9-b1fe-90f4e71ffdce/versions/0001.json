@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-01-08T23:43:09.886Z",
+  "hash": "e7fba2fd90d8",
+  "ir": {
+    "id": "4880821b-7cd5-4e00-bf95-368071f07493",
+    "version": 1,
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "state",
+            "type": "string",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "amount",
+            "type": "number",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "createdAt",
+            "type": "string",
+            "required": true,
+            "unique": false
+          }
+        ]
+      }
+    ]
+  }
+}
